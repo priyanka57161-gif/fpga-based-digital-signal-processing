@@ -14,6 +14,7 @@ module tb_dsp_top;
 
     integer sample_count;
 
+    // DUT instantiation
     dsp_top dut (
         .clk(clk),
         .reset(reset),
@@ -25,36 +26,51 @@ module tb_dsp_top;
         .filtered_valid(filtered_valid)
     );
 
+    // Clock generation
     initial begin
-        clk = 0;
+        clk = 1'b0;
         forever #5 clk = ~clk;
     end
 
+    // Main test sequence
     initial begin
-        reset = 1;
-        enable = 0;
+        // Generate simulation waveform
+        $dumpfile("dsp_waveform.vcd");
+        $dumpvars(0, tb_dsp_top);
+
+        reset = 1'b1;
+        enable = 1'b0;
         noise_sample = 16'sd1000;
         sample_count = 0;
 
+        // Apply reset
         #20;
-        reset = 0;
-        enable = 1;
+        reset = 1'b0;
+        enable = 1'b1;
 
+        // Generate input samples
         repeat (30) @(negedge clk);
-        enable = 0;
 
+        enable = 1'b0;
+
+        // Allow pipeline to complete
         repeat (3) @(negedge clk);
 
+        // Verify output samples
         if (sample_count < 16)
             $fatal(1, "FAIL: Insufficient output samples: %0d",
                    sample_count);
 
-        $display("PASS: DSP system produced %0d valid samples",
-                 sample_count);
-        $display("DSP SYSTEM TEST COMPLETED");
+        $display("--------------------------------");
+        $display("DSP SYSTEM VERIFICATION PASSED");
+        $display("Valid output samples: %0d", sample_count);
+        $display("Waveform: dsp_waveform.vcd");
+        $display("--------------------------------");
+
         $finish;
     end
 
+    // Output monitoring
     always @(negedge clk) begin
         if (filtered_valid) begin
             sample_count = sample_count + 1;
@@ -64,6 +80,7 @@ module tb_dsp_top;
         end
     end
 
+    // Simulation timeout
     initial begin
         #1000;
         $fatal(1, "FAIL: Simulation timeout");
