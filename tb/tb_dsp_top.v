@@ -40,18 +40,14 @@ module tb_dsp_top;
         reset = 0;
         enable = 1;
 
-        repeat (30) @(posedge clk);
-
+        repeat (30) @(negedge clk);
         enable = 0;
 
-        repeat (3) @(posedge clk);
-        @(negedge clk);
+        repeat (3) @(negedge clk);
 
-        if (sample_count < 16) begin
-            $display("FAIL: Insufficient output samples: %0d",
-                     sample_count);
-            $finish;
-        end
+        if (sample_count < 16)
+            $fatal(1, "FAIL: Insufficient output samples: %0d",
+                   sample_count);
 
         $display("PASS: DSP system produced %0d valid samples",
                  sample_count);
@@ -63,17 +59,14 @@ module tb_dsp_top;
         if (filtered_valid) begin
             sample_count = sample_count + 1;
 
-            if ((^filtered_signal) === 1'bx) begin
-                $display("FAIL: Unknown value detected");
-                $finish;
-            end
+            if ((^filtered_signal) === 1'bx)
+                $fatal(1, "FAIL: Unknown output detected");
         end
     end
 
     initial begin
         #1000;
-        $display("FAIL: Simulation timeout");
-        $finish;
+        $fatal(1, "FAIL: Simulation timeout");
     end
 
 endmodule
