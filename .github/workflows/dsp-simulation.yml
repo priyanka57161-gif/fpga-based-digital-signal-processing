@@ -45,6 +45,17 @@ jobs:
       - name: Run FIR impulse response test
         run: vvp fir_sim
 
+      - name: Compile noise adder testbench
+        run: |
+          iverilog -g2012 -Wall \
+            -s tb_noise_adder \
+            -o noise_sim \
+            rtl/noise_adder.v \
+            tb/tb_noise_adder.v
+
+      - name: Run noise adder verification
+        run: vvp noise_sim
+
       - name: Upload simulation waveform
         uses: actions/upload-artifact@v4
         with:
