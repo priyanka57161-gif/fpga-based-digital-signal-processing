@@ -33,3 +33,11 @@ jobs:
 
       - name: Run DSP simulation
         run: vvp dsp_sim
+
+      - name: Upload simulation waveform
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSP-Simulation-Waveform
+          path: dsp_waveform.vcd
+          if-no-files-found: error
+          retention-days: 30
