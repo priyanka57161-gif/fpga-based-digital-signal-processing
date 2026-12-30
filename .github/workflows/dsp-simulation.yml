@@ -1,0 +1,35 @@
+name: FPGA DSP Simulation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Compile DSP design
+        run: |
+          iverilog -g2012 -Wall \
+            -s tb_dsp_top \
+            -o dsp_sim \
+            rtl/signal_generator.v \
+            rtl/noise_adder.v \
+            rtl/fir_filter.v \
+            rtl/dsp_top.v \
+            tb/tb_dsp_top.v
+
+      - name: Run DSP simulation
+        run: vvp dsp_sim
