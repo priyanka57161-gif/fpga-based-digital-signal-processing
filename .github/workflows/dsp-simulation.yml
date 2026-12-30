@@ -20,7 +20,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y iverilog
 
-      - name: Compile DSP design
+      - name: Compile complete DSP system
         run: |
           iverilog -g2012 -Wall \
             -s tb_dsp_top \
@@ -31,8 +31,19 @@ jobs:
             rtl/dsp_top.v \
             tb/tb_dsp_top.v
 
-      - name: Run DSP simulation
+      - name: Run complete DSP simulation
         run: vvp dsp_sim
+
+      - name: Compile FIR filter testbench
+        run: |
+          iverilog -g2012 -Wall \
+            -s tb_fir_filter \
+            -o fir_sim \
+            rtl/fir_filter.v \
+            tb/tb_fir_filter.v
+
+      - name: Run FIR impulse response test
+        run: vvp fir_sim
 
       - name: Upload simulation waveform
         uses: actions/upload-artifact@v4
